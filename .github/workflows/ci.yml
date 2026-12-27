@@ -27,13 +27,15 @@ jobs:
         uses: Swatinem/rust-cache@v2
 
       # bind9-utils provides named-checkzone and named-checkconf so the
-      # verifier tests exercise the real PASS paths. nginx stays absent on
-      # purpose: the tests assert its clean Skip, and docker compose ships
-      # with the runner.
+      # verifier tests exercise the real PASS paths; the fixture's
+      # `directory "/var/cache/bind"` needs the path to exist. nginx ships
+      # with the runner and the tests accept it (or a clean Skip); docker
+      # compose is also preinstalled.
       - name: Install BIND9 check utilities
         run: >
           sudo apt-get update &&
-          sudo apt-get install -y --no-install-recommends bind9-utils
+          sudo apt-get install -y --no-install-recommends bind9-utils &&
+          sudo mkdir -p /var/cache/bind
 
       - name: Formatting
         run: cargo fmt --all -- --check
