@@ -5,6 +5,7 @@
 
 mod cli;
 mod i18n;
+mod mcp;
 mod tui;
 mod viewmodel;
 

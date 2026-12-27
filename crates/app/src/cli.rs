@@ -93,6 +93,9 @@ pub enum Command {
 
     /// Open the interactive terminal UI.
     Tui,
+
+    /// Start the MCP server over stdio.
+    Mcp,
 }
 
 #[derive(Debug, Subcommand)]
@@ -252,6 +255,10 @@ pub fn run(cli: Cli) -> Result<u8> {
             crate::tui::run(&cli.root, &state_dir, locale)?;
             Ok(0)
         }
+        Command::Mcp => {
+            crate::mcp::run(&cli.root, &state_dir, locale)?;
+            Ok(0)
+        }
     }
 }
 
@@ -261,7 +268,6 @@ fn ensure_supported_format(cli: &Cli) -> Result<()> {
     }
     Ok(())
 }
-
 
 fn load_tree(cli: &Cli) -> Result<LoadedTree> {
     load_root(&cli.root).with_context(|| format!("loading analysis root `{}`", cli.root.display()))
@@ -280,7 +286,6 @@ fn analyze_tree(tree: &LoadedTree) -> tautwire_core::Analysis {
         loader_diagnostics,
     )
 }
-
 
 fn run_check(cli: &Cli, verify: bool, locale: Locale) -> Result<u8> {
     let tree = load_tree(cli)?;
@@ -332,7 +337,6 @@ fn run_check(cli: &Cli, verify: bool, locale: Locale) -> Result<u8> {
     }
 }
 
-
 fn run_graph(cli: &Cli, emit: EmitFormat) -> Result<u8> {
     let tree = load_tree(cli)?;
     let analysis = analyze_tree(&tree);
@@ -347,7 +351,6 @@ fn run_graph(cli: &Cli, emit: EmitFormat) -> Result<u8> {
     println!("{output}");
     Ok(0)
 }
-
 
 fn run_plan(cli: &Cli, command: &PlanCommand, locale: Locale, state_dir: &Path) -> Result<u8> {
     match command {
@@ -511,7 +514,6 @@ fn create_plan(cli: &Cli, locale: Locale, state_dir: &Path, ops: Vec<ChangeOp>) 
     if plan.is_applicable() { Ok(0) } else { Ok(1) }
 }
 
-
 fn run_apply(cli: &Cli, plan_id: &str, yes: bool, state_dir: &Path, locale: Locale) -> Result<u8> {
     let plan = load_pending_plan(state_dir, plan_id)
         .with_context(|| format!("loading pending plan `{plan_id}`"))?;
@@ -579,7 +581,6 @@ fn prompt_confirmation(plan_id: &str, plan: &Plan) -> Result<bool> {
     ))
 }
 
-
 fn status_label(status: PlanStatus) -> &'static str {
     match status {
         PlanStatus::Applicable => "APPLICABLE",
@@ -641,7 +642,6 @@ fn render_plan(plan: &Plan, format: Format, locale: Locale) -> Result<()> {
     Ok(())
 }
 
-
 fn verifications_text(verifications: &[VerificationResult]) -> String {
     let mut out = String::new();
     for result in verifications {
@@ -659,7 +659,6 @@ fn verifications_text(verifications: &[VerificationResult]) -> String {
     }
     out
 }
-
 
 fn render_text(
     diagnostics: &[Diagnostic],
@@ -759,7 +758,6 @@ fn parseable_count(snapshot: &Snapshot) -> usize {
         .filter(|entry| entry.kind.is_parseable())
         .count()
 }
-
 
 #[derive(Serialize)]
 struct DiagnosticDto {
@@ -872,7 +870,6 @@ fn render_json(
     println!("{json}");
     Ok(())
 }
-
 
 /// Full Diagnostic -> SARIF 2.1.0 mapping (levels, rules, byte ranges).
 fn render_sarif(

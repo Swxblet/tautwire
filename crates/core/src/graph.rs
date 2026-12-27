@@ -224,7 +224,6 @@ pub fn build_ir(
     }
 }
 
-
 pub fn node_label(node: &IrNode) -> String {
     match node {
         IrNode::DnsZone { origin, .. } => format!("zone {origin}"),
@@ -281,6 +280,15 @@ pub fn edge_rows(ir: &Ir) -> Vec<(usize, usize, IrEdge)> {
     ir.graph
         .edge_references()
         .map(|edge| (edge.source().index(), edge.target().index(), *edge.weight()))
+        .collect()
+}
+
+/// Nodes as plain (index, node) pairs so presentation layers can iterate
+/// without depending on petgraph.
+pub fn node_rows(ir: &Ir) -> Vec<(usize, IrNode)> {
+    ir.graph
+        .node_indices()
+        .map(|index| (index.index(), ir.graph[index].clone()))
         .collect()
 }
 
