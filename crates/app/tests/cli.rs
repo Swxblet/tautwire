@@ -82,7 +82,7 @@ fn version_and_help_are_clean() {
     let help = run(&["--help"], None);
     assert_eq!(help.status.code(), Some(0));
     let help_text = stdout(&help);
-    for subcommand in ["check", "graph", "plan", "apply", "rollback"] {
+    for subcommand in ["check", "graph", "plan", "apply", "rollback", "tui"] {
         assert!(
             help_text.contains(subcommand),
             "help must mention {subcommand}"
@@ -236,6 +236,8 @@ fn plan_apply_rollback_cycle_with_state_dir_flag() {
             root_str,
             "--state-dir",
             state_str,
+            "--lang",
+            "en",
             "plan",
             "image-tag",
             "--service",
@@ -291,6 +293,8 @@ fn plan_apply_rollback_cycle_with_state_dir_flag() {
             root_str,
             "--state-dir",
             state_str,
+            "--lang",
+            "en",
             "apply",
             &plan_id,
         ],
@@ -523,6 +527,38 @@ fn graph_emits_dot_and_json() {
     assert_eq!(json.status.code(), Some(0));
     let payload: serde_json::Value = serde_json::from_str(&stdout(&json)).expect("graph JSON");
     assert!(payload["nodes"].as_array().is_some_and(|n| !n.is_empty()));
+}
+
+
+#[test]
+fn lang_es_translates_diagnostics_and_summary() {
+    let root = fixture_str("lab-broken");
+    let output = run(
+        &["check", "--root", &root, "--lang", "es", "--format", "json"],
+        None,
+    );
+    assert_eq!(output.status.code(), Some(1));
+    let payload: serde_json::Value = serde_json::from_str(&stdout(&output)).expect("JSON");
+    let diagnostics = payload["diagnostics"].as_array().expect("array");
+    let env = diagnostics
+        .iter()
+        .find(|d| d["code"] == "ENV-001")
+        .expect("ENV-001 present");
+    let message = env["message"].as_str().unwrap_or_default();
+    assert!(message.contains("referencia la variable"), "got: {message}");
+    assert!(
+        env["help"]
+            .as_str()
+            .unwrap_or_default()
+            .contains("dale un default"),
+        "help must be Spanish"
+    );
+
+    let text = run(
+        &["check", "--root", &root, "--lang", "es", "--no-color"],
+        None,
+    );
+    assert!(stdout(&text).contains("ficheros comprobados"));
 }
 
 
