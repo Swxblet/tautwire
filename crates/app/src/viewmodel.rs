@@ -16,7 +16,6 @@ use tautwire_ops::verifier;
 
 use crate::i18n::{self, Locale};
 
-
 #[derive(Debug, Clone, PartialEq)]
 pub struct TopologyEntry {
     pub section: &'static str,
@@ -70,7 +69,6 @@ pub struct ViewData {
     pub pending: Vec<PlanRow>,
     pub applied: Vec<PlanRow>,
 }
-
 
 /// # Errors
 pub fn load_view(root: &Path, state_dir: &Path, locale: Locale) -> Result<ViewData> {
@@ -283,7 +281,6 @@ fn describe_op(op: &ChangeOp) -> String {
         } => format!("image-tag {service} -> {new_tag}"),
     }
 }
-
 
 pub fn run_post_verification(root: &Path) -> Vec<VerificationResult> {
     let Ok(tree) = load_root(root) else {

@@ -53,7 +53,6 @@ pub fn related_label(locale: Locale, role: RelatedRole) -> String {
     }
 }
 
-
 fn message_en(kind: &DiagnosticKind) -> String {
     match kind {
         DiagnosticKind::Syntax { parser, message } => {
@@ -185,7 +184,6 @@ fn tls_name_en(kind: TlsPathKind) -> &'static str {
         TlsPathKind::Key => "private key",
     }
 }
-
 
 fn message_es(kind: &DiagnosticKind) -> String {
     match kind {
@@ -333,7 +331,6 @@ fn parser_es(parser: &tautwire_core::ir::ParserKind) -> &'static str {
     }
 }
 
-
 pub fn summary_line(locale: Locale, files: usize, errors: usize, warnings: usize) -> String {
     match locale {
         Locale::En => format!("checked {files} files: {errors} errors, {warnings} warnings"),
@@ -408,7 +405,6 @@ pub fn status_no_pending_plans(locale: Locale) -> String {
         Locale::Es => "no hay planes pendientes".to_owned(),
     }
 }
-
 
 #[derive(Debug, Clone)]
 pub struct TuiLabels {
