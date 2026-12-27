@@ -1,5 +1,7 @@
 # tautwire
 
+[![CI](https://github.com/Swxblet/tautwire/actions/workflows/ci.yml/badge.svg)](https://github.com/Swxblet/tautwire/actions/workflows/ci.yml)
+
 Valida de forma cruzada configuraciones de BIND9, Nginx, Docker Compose
 y `.env`, simula cambios con seguridad y los aplica de forma atómica.
 Un binario, tres interfaces sobre el mismo motor: CLI, TUI y MCP.
