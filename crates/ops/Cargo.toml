@@ -15,6 +15,9 @@ sha2 = "0.11"
 # Safe glob expansion (nginx/BIND9 includes under --root).
 globset = "0.4"
 
+[dev-dependencies]
+tempfile = "3.27"
+
 # Phase 0: phase 1 dependencies declared to prove real compatibility,
 # unused until their phases land. Remove this allow once the code uses
 [lints.cargo]
