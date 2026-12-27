@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  gate:
+    name: fmt, clippy and tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust (stable)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache cargo state
+        uses: Swatinem/rust-cache@v2
+
+      # bind9-utils provides named-checkzone and named-checkconf so the
+      # verifier tests exercise the real PASS paths. nginx stays absent on
+      # purpose: the tests assert its clean Skip, and docker compose ships
+      # with the runner.
+      - name: Install BIND9 check utilities
+        run: >
+          sudo apt-get update &&
+          sudo apt-get install -y --no-install-recommends bind9-utils
+
+      - name: Formatting
+        run: cargo fmt --all -- --check
+
+      - name: Lints
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Tests
+        run: cargo test --workspace
