@@ -1,9 +1,12 @@
 //! `tautwire`: single binary — CLI, TUI and MCP server over the same
 //! engine (`tautwire-core` + `tautwire-ops`).
-//! Phase 1 ships the `check` and `graph` subcommands; the full CLI
+//! Phase 4 adds the TUI (`tui/`) and the Spanish locale (`--lang es`);
+//! the MCP server (`mcp.rs`) lands in phase 5.
 
 mod cli;
 mod i18n;
+mod tui;
+mod viewmodel;
 
 use clap::Parser;
 use std::process::ExitCode;

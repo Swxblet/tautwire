@@ -52,6 +52,10 @@ pub struct Cli {
     #[arg(long, global = true)]
     pub no_color: bool,
 
+    /// UI language (default: autodetected from LC_ALL/LANG).
+    #[arg(long, global = true, value_enum)]
+    pub lang: Option<CliLocale>,
+
     #[command(subcommand)]
     pub command: Command,
 }
@@ -86,6 +90,9 @@ pub enum Command {
 
     /// Restore the backup of an applied plan byte-for-byte.
     Rollback { plan_id: String },
+
+    /// Open the interactive terminal UI.
+    Tui,
 }
 
 #[derive(Debug, Subcommand)]
@@ -204,8 +211,27 @@ impl From<CliRecordType> for DnsRecordType {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub enum CliLocale {
+    En,
+    Es,
+}
+
+impl From<CliLocale> for crate::i18n::Locale {
+    fn from(value: CliLocale) -> Self {
+        match value {
+            CliLocale::En => Self::En,
+            CliLocale::Es => Self::Es,
+        }
+    }
+}
+
+fn resolve_locale(cli: &Cli) -> Locale {
+    cli.lang.map(Locale::from).unwrap_or_else(Locale::from_env)
+}
+
 pub fn run(cli: Cli) -> Result<u8> {
-    let locale = Locale::from_env();
+    let locale = resolve_locale(&cli);
     let state_dir = cli.state_dir.clone().unwrap_or_else(default_state_dir);
     match &cli.command {
         Command::Check { verify } => run_check(&cli, *verify, locale),
@@ -216,11 +242,15 @@ pub fn run(cli: Cli) -> Result<u8> {
         }
         Command::Apply { plan_id, yes } => {
             ensure_supported_format(&cli)?;
-            run_apply(&cli, plan_id, *yes, &state_dir)
+            run_apply(&cli, plan_id, *yes, &state_dir, locale)
         }
         Command::Rollback { plan_id } => {
             ensure_supported_format(&cli)?;
-            run_rollback(&cli, plan_id, &state_dir)
+            run_rollback(&cli, plan_id, &state_dir, locale)
+        }
+        Command::Tui => {
+            crate::tui::run(&cli.root, &state_dir, locale)?;
+            Ok(0)
         }
     }
 }
@@ -330,7 +360,7 @@ fn run_plan(cli: &Cli, command: &PlanCommand, locale: Locale, state_dir: &Path) 
                     let payload = serde_json::json!({ "pending_plans": plans });
                     println!("{}", serde_json::to_string_pretty(&payload)?);
                 }
-                _ => render_plan_list(&plans),
+                _ => render_plan_list(&plans, locale),
             }
             Ok(0)
         }
@@ -348,14 +378,14 @@ fn run_plan(cli: &Cli, command: &PlanCommand, locale: Locale, state_dir: &Path) 
                     "{}",
                     serde_json::json!({ "discarded": removed, "plan_id": plan_id })
                 ),
-                _ => println!(
-                    "{}",
-                    if removed {
-                        format!("discarded plan `{plan_id}`")
+                _ => {
+                    let message = if removed {
+                        i18n::status_discarded(locale, plan_id)
                     } else {
-                        format!("no pending plan `{plan_id}`")
-                    }
-                ),
+                        i18n::status_no_pending(locale, plan_id)
+                    };
+                    println!("{message}");
+                }
             }
             Ok(0)
         }
@@ -476,33 +506,25 @@ fn create_plan(cli: &Cli, locale: Locale, state_dir: &Path, ops: Vec<ChangeOp>) 
         .with_context(|| format!("saving plan under {}", state_dir.display()))?;
     render_plan(&plan, cli.format, locale)?;
     if cli.format == Format::Text {
-        println!("saved as pending plan `{}`", plan.plan_id);
+        println!("{}", i18n::status_saved_pending(locale, &plan.plan_id));
     }
     if plan.is_applicable() { Ok(0) } else { Ok(1) }
 }
 
 
-fn run_apply(cli: &Cli, plan_id: &str, yes: bool, state_dir: &Path) -> Result<u8> {
+fn run_apply(cli: &Cli, plan_id: &str, yes: bool, state_dir: &Path, locale: Locale) -> Result<u8> {
     let plan = load_pending_plan(state_dir, plan_id)
         .with_context(|| format!("loading pending plan `{plan_id}`"))?;
 
     if !yes {
         let confirmed = prompt_confirmation(plan_id, &plan)?;
         if !confirmed {
-            println!("aborted");
+            println!("{}", i18n::status_aborted(locale));
             return Ok(1);
         }
     }
 
-    let hook = |root: &std::path::Path| -> Vec<VerificationResult> {
-        match load_root(root) {
-            Ok(tree) => match verifier::stage_tree(root, &tree.snapshot, &BTreeMap::new()) {
-                Ok(staging) => verifier::verify_staged(&staging, &tree.snapshot),
-                Err(_) => Vec::new(),
-            },
-            Err(_) => Vec::new(),
-        }
-    };
+    let hook = |root: &std::path::Path| crate::viewmodel::run_post_verification(root);
     apply_plan(&cli.root, state_dir, &plan, Some(&hook))
         .with_context(|| format!("applying plan `{plan_id}`"))?;
 
@@ -520,7 +542,7 @@ fn run_apply(cli: &Cli, plan_id: &str, yes: bool, state_dir: &Path) -> Result<u8
     Ok(0)
 }
 
-fn run_rollback(cli: &Cli, plan_id: &str, state_dir: &Path) -> Result<u8> {
+fn run_rollback(cli: &Cli, plan_id: &str, state_dir: &Path, locale: Locale) -> Result<u8> {
     let restored = rollback_plan(&cli.root, state_dir, plan_id)
         .with_context(|| format!("rolling back plan `{plan_id}`"))?;
     match cli.format {
@@ -528,7 +550,7 @@ fn run_rollback(cli: &Cli, plan_id: &str, state_dir: &Path) -> Result<u8> {
             "{}",
             serde_json::json!({ "rolled_back": plan_id, "files": restored })
         ),
-        _ => println!("rolled back plan `{plan_id}` ({restored} file(s) restored byte-for-byte)"),
+        _ => println!("{}", i18n::status_rolled_back(locale, plan_id, restored)),
     }
     Ok(0)
 }
@@ -565,9 +587,9 @@ fn status_label(status: PlanStatus) -> &'static str {
     }
 }
 
-fn render_plan_list(plans: &[Plan]) {
+fn render_plan_list(plans: &[Plan], locale: Locale) {
     if plans.is_empty() {
-        println!("no pending plans");
+        println!("{}", i18n::status_no_pending_plans(locale));
         return;
     }
     for plan in plans {
@@ -648,10 +670,13 @@ fn render_text(
 ) -> Result<()> {
     let counts = SeverityCounts::count_of(diagnostics);
     println!(
-        "checked {} files: {} errors, {} warnings",
-        parseable_count(snapshot),
-        counts.errors,
-        counts.warnings
+        "{}",
+        i18n::summary_line(
+            locale,
+            parseable_count(snapshot),
+            counts.errors,
+            counts.warnings
+        )
     );
     if diagnostics.is_empty() {
         return Ok(());

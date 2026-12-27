@@ -276,6 +276,14 @@ pub fn node_span(node: &IrNode) -> Span {
     }
 }
 
+pub fn edge_rows(ir: &Ir) -> Vec<(usize, usize, IrEdge)> {
+    use petgraph::visit::EdgeRef;
+    ir.graph
+        .edge_references()
+        .map(|edge| (edge.source().index(), edge.target().index(), *edge.weight()))
+        .collect()
+}
+
 pub fn to_dot(ir: &Ir) -> String {
     let mut out = String::from("digraph tautwire {\n  rankdir=LR;\n");
     for node_index in ir.graph.node_indices() {

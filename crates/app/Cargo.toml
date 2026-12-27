@@ -25,6 +25,10 @@ serde_json = "1.0"
 # SARIF 2.1.0 output for CI (full Diagnostic mapping).
 serde-sarif = "0.8"
 
+# TUI: alternate screen + raw mode + panic hook (phase 4).
+ratatui = "0.30"
+crossterm = "0.29"
+
 [dev-dependencies]
 # Temp trees for CLI integration tests.
 tempfile = "3.27"
