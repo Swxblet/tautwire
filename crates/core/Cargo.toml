@@ -2,6 +2,7 @@
 name = "tautwire-core"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 
 [dependencies]
 # Typed errors (no unwrap/expect in library code).
