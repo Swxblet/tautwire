@@ -1,0 +1,21 @@
+[package]
+name = "tautwire-ops"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+tautwire-core = { path = "../core" }
+
+# Typed errors (no unwrap/expect in library code).
+thiserror = "2.0"
+
+# SHA-256 hashes for FileEntry and the optimistic apply check.
+sha2 = "0.11"
+
+# Safe glob expansion (nginx/BIND9 includes under --root).
+globset = "0.4"
+
+# Phase 0: phase 1 dependencies declared to prove real compatibility,
+# unused until their phases land. Remove this allow once the code uses
+[lints.cargo]
+unused_dependencies = "allow"

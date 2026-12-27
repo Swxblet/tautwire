@@ -1,0 +1,27 @@
+[package]
+name = "tautwire"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+tautwire-core = { path = "../core" }
+tautwire-ops = { path = "../ops" }
+
+# Binary errors (anyhow only in `app`).
+anyhow = "1.0"
+
+# CLI (minimal `check`/`graph` in phase 1; full surface in phase 3).
+# Full CLI surface (phase 3).
+clap = { version = "4.6", features = ["derive"] }
+
+# Multifile diagnostic rendering (text output).
+ariadne = "0.6"
+
+# JSON outputs (diagnostics and graph).
+serde_json = "1.0"
+
+# Phase 0: phase 1 dependencies declared to prove real compatibility,
+# unused until their phases land. Remove this allow once the code uses
+# them.
+[lints.cargo]
+unused_dependencies = "allow"
