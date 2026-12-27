@@ -88,9 +88,13 @@ fn check_zone(etc: &Path, rel: &Path, origin: &str) -> VerificationResult {
 
 fn check_named_conf(staging: &Staging, rel: &Path) -> VerificationResult {
     let tool = "named-checkconf".to_owned();
-    let config = format!("/etc/{}", rel.to_string_lossy());
-    let staging_str = staging.dir.path().to_string_lossy().into_owned();
-    run_tool(&tool, &["-t", staging_str.as_str(), config.as_str()])
+    // `-t` would chroot(2) into the staging copy, which requires root and
+    // fails on unprivileged environments ("isc_dir_chroot: permission
+    // denied"). named-checkconf only validates syntax by default (zone
+    // files are never opened), so running it directly on the staged copy
+    // is equivalent and unprivileged.
+    let config = staging.etc.join(rel).to_string_lossy().into_owned();
+    run_tool(&tool, &[config.as_str()])
 }
 
 fn check_nginx(etc: &Path) -> VerificationResult {
