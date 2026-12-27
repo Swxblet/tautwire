@@ -209,7 +209,7 @@ fn scan_dir(abs_root: &Path, dir: &Path, snapshot: &mut Snapshot) -> OpsResult<(
     Ok(())
 }
 
-fn to_hex(bytes: &[u8]) -> String {
+pub(crate) fn to_hex(bytes: &[u8]) -> String {
     const HEX: &[u8; 16] = b"0123456789abcdef";
     let mut out = String::with_capacity(bytes.len() * 2);
     for byte in bytes {

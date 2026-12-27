@@ -16,8 +16,19 @@ sha2 = "0.11"
 # Safe glob expansion (nginx/BIND9 includes under --root).
 globset = "0.4"
 
-[dev-dependencies]
+# ISO-8601 timestamps for plans.
+chrono = "0.4"
+
+# Temp staging for verifiers and tests.
 tempfile = "3.27"
+
+# Serializable backup manifests.
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+[dev-dependencies]
+# (tests reuse tempfile from [dependencies])
+
 
 # Phase 0: phase 1 dependencies declared to prove real compatibility,
 # unused until their phases land. Remove this allow once the code uses
