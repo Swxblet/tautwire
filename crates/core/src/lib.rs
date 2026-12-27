@@ -9,6 +9,8 @@ pub mod adapters;
 pub mod error;
 pub mod graph;
 pub mod ir;
+pub mod patch;
+pub mod plan;
 pub mod rules;
 pub mod snapshot;
 

@@ -15,6 +15,9 @@ serde_json = "1.0"
 # Topology graph.
 petgraph = "0.8"
 
+# Unified diffs for plan simulation.
+similar = "3.3"
+
 # Parsers isolated in `adapters/`: no external type escapes that module.
 # hornet-bind9 without features: the default `cli` feature pins an exact
 # clap =4.4.18 (its own binary) that conflicts with our clap 4.6;

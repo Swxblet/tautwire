@@ -161,6 +161,22 @@ impl Span {
     }
 }
 
+pub fn normalize_zone_name(raw: &str) -> String {
+    let lower = raw.trim().to_ascii_lowercase();
+    if lower.is_empty() {
+        return String::new();
+    }
+    if lower.ends_with('.') {
+        lower
+    } else {
+        format!("{lower}.")
+    }
+}
+
+pub fn normalize_server_fqdn(raw: &str) -> String {
+    normalize_zone_name(raw)
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum NetworkScope {
