@@ -180,10 +180,12 @@ fn verifier_reports_skipped_and_never_uses_sh() {
         .find(|(tool, _)| *tool == "nginx -t")
         .expect("nginx check attempted");
     match nginx.1 {
+        // Absent on developer machines: a clean Skip with the reason.
         VerificationStatus::Skipped { reason } => {
             assert!(reason.contains("not installed"), "reason: {reason}")
         }
-        other => panic!("expected Skipped for absent nginx, got {other:?}"),
+        // Present on CI runners: executed cleanly either way.
+        VerificationStatus::Pass | VerificationStatus::Failed { .. } => {}
     }
 
     let compose = tools

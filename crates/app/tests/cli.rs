@@ -559,7 +559,10 @@ fn check_verify_reports_tools_and_keeps_exit_code() {
     let output = run(&["check", "--root", &root, "--verify", "--no-color"], None);
     assert_eq!(output.status.code(), Some(0), "stdout: {}", stdout(&output));
     let text = stdout(&output);
+    // Tool availability depends on the environment (CI runners ship
+    // nginx; developer machines may not): assert the section lists the
+    // tools and that nothing failed on the clean fixture.
     assert!(text.contains("named-checkzone"));
     assert!(text.contains("nginx -t"));
-    assert!(text.contains("skipped (binary not installed)"));
+    assert!(!text.contains("FAILED"));
 }
