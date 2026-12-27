@@ -1,0 +1,27 @@
+# tautwire fixture: lab-clean -- compose.yaml (corrected version)
+
+services:
+  # Backend API: bound to localhost -> reachable from the host nginx
+  # and not exposed on all interfaces.
+  backend:
+    image: lab/backend:0.3.1
+    networks:
+      - labnet
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      # Contrast kept: has a default (:-) -> does NOT fire ENV-001.
+      - DB_HOST=${DB_HOST:-db.lab.local}
+      # DB_PASS is defined in .env -> no ENV-001.
+      - DB_PASS=${DB_PASS}
+
+  # Web frontend: internal service, no published ports.
+  web:
+    image: lab/web:1.4.0
+    networks:
+      - labnet
+
+# Internal lab network.
+networks:
+  labnet:
+    name: labnet

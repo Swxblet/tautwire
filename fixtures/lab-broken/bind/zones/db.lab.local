@@ -1,0 +1,22 @@
+; tautwire fixture: lab-broken -- lab.local forward zone
+; Pure ASCII on purpose (BIND zone file).
+
+$ORIGIN lab.local.
+$TTL 300
+
+; SOA serial in YYYYMMDDNN form (material for the phase 2 patches).
+@       IN SOA  ns1.lab.local. hostmaster.lab.local. (
+                2026010101 ; serial
+                3600      ; refresh
+                1800      ; retry
+                604800    ; expire
+                300 )     ; negative TTL
+
+; Name servers.
+@       IN NS   ns1.lab.local.
+ns1     IN A    10.10.0.53
+
+; [DNS-001] SEEDED DEFECT: the name "api.lab.local" has NO trailing dot,
+; so BIND resolves it as api.lab.local.lab.local. and the nginx
+; server_name "api.lab.local" is orphaned (missing_trailing_dot_suspect).
+api.lab.local   IN A    10.10.0.10

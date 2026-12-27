@@ -1,0 +1,6 @@
+# tautwire fixture: lab-clean -- dummy certificate (existence only).
+# NOT a valid PEM: tautwire only records existence (TlsAsset);
+# a real `nginx -t` would reject it (--verify is optional).
+-----BEGIN CERTIFICATE-----
+lab-clean fixture placeholder certificate (existence only)
+-----END CERTIFICATE-----

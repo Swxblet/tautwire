@@ -1,0 +1,20 @@
+; tautwire fixture: lab-clean -- lab.local forward zone (corrected)
+; Pure ASCII on purpose (BIND zone file).
+
+$ORIGIN lab.local.
+$TTL 300
+
+; SOA serial in YYYYMMDDNN form (material for the phase 2 patches).
+@       IN SOA  ns1.lab.local. hostmaster.lab.local. (
+                2026010102 ; serial
+                3600      ; refresh
+                1800      ; retry
+                604800    ; expire
+                300 )     ; negative TTL
+
+; Name servers.
+@       IN NS   ns1.lab.local.
+ns1     IN A    10.10.0.53
+
+; Correct relative record: "api" + $ORIGIN -> api.lab.local.
+api     IN A    10.10.0.10

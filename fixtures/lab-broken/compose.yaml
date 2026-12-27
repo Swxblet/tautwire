@@ -1,0 +1,29 @@
+# tautwire fixture: lab-broken -- compose.yaml
+# Seeded defects: NET-002 (port published on all interfaces) and
+# ENV-001 (${DB_PASS} without a default, absent from .env).
+
+services:
+  # Backend API: NO published ports (see NET-001 in nginx/api.conf).
+  backend:
+    image: lab/backend:0.3.1
+    networks:
+      - labnet
+    environment:
+      # Intentional contrast: has a default (:-) -> does NOT fire ENV-001.
+      - DB_HOST=${DB_HOST:-db.lab.local}
+      # [ENV-001] No default and absent from .env -> Warning.
+      - DB_PASS=${DB_PASS}
+
+  # Web frontend: publishes on all interfaces.
+  # [NET-002] 3000 != 80/443: the reverse-proxy exemption does not apply.
+  web:
+    image: lab/web:1.4.0
+    networks:
+      - labnet
+    ports:
+      - "0.0.0.0:3000:3000"
+
+# Internal lab network.
+networks:
+  labnet:
+    name: labnet
