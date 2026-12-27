@@ -513,12 +513,8 @@ pub struct SuspectRecord {
 #[serde(rename_all = "snake_case")]
 pub enum ProxyFailure {
     UnknownUpstream,
-    NoListenerOnPort {
-        port: u16,
-    },
-    ServiceWithoutPublishedPort {
-        service: String,
-    },
+    NoListenerOnPort { port: u16 },
+    ServiceWithoutPublishedPort { service: String },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
