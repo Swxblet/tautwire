@@ -133,7 +133,6 @@ pub fn parse_zone(
     out
 }
 
-
 struct LogicalSpans {
     file_id: FileId,
     lines: Vec<(usize, usize, usize)>,
@@ -213,7 +212,6 @@ fn cut_zone_comment(raw_line: &str) -> &str {
     raw_line
 }
 
-
 fn normalize_origin(raw: &str) -> String {
     let lower = raw.trim().to_ascii_lowercase();
     if lower.is_empty() || lower == "@" {
@@ -248,7 +246,6 @@ fn normalize_fqdn(raw: &str, origin: &str) -> (String, bool) {
     (fqdn, suspect)
 }
 
-
 fn format_rdata(rdata: &RData) -> String {
     match rdata {
         RData::A(addr) => addr.to_string(),
@@ -272,7 +269,6 @@ fn format_rdata(rdata: &RData) -> String {
         }
     }
 }
-
 
 fn zone_file_path(zone: &ZoneStmt, from: FileId, registry: &SourceRegistry) -> PathBuf {
     let Some(raw) = zone.options.file.as_deref() else {

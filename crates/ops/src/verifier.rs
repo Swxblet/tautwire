@@ -66,9 +66,7 @@ pub fn verify_staged(staging: &Staging, snapshot: &Snapshot) -> Vec<Verification
             FileKind::ComposeYaml => {
                 results.push(check_compose(&staging.etc, rel));
             }
-            FileKind::NginxConfig
-                if rel.file_name().is_some_and(|name| name == "nginx.conf") =>
-            {
+            FileKind::NginxConfig if rel.file_name().is_some_and(|name| name == "nginx.conf") => {
                 results.push(check_nginx(&staging.etc));
             }
             _ => {}

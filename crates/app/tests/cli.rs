@@ -1,4 +1,3 @@
-
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
@@ -57,7 +56,6 @@ fn stderr(output: &Output) -> String {
     String::from_utf8_lossy(&output.stderr).into_owned()
 }
 
-
 #[test]
 fn check_exit_codes_are_consistent() {
     let broken_root = fixture_str("lab-broken");
@@ -109,7 +107,6 @@ fn version_and_help_are_clean() {
     }
 }
 
-
 #[test]
 fn check_json_is_valid_and_complete() {
     let root = fixture_str("lab-broken");
@@ -143,7 +140,6 @@ fn check_json_is_valid_and_complete() {
         .expect("DNS-001 present");
     assert_eq!(dns["related"].as_array().map(Vec::len), Some(1));
 }
-
 
 #[test]
 fn check_sarif_structure_is_valid() {
@@ -201,7 +197,6 @@ fn sarif_is_rejected_for_plan_commands() {
     assert!(stderr(&output).contains("sarif applies to the `check`"));
 }
 
-
 #[test]
 fn no_color_strips_ansi_escapes() {
     let root = fixture_str("lab-broken");
@@ -218,7 +213,6 @@ fn no_color_strips_ansi_escapes() {
         "--no-color must strip ANSI escapes"
     );
 }
-
 
 #[test]
 fn plan_apply_rollback_cycle_with_state_dir_flag() {
@@ -515,7 +509,6 @@ fn hash_conflict_exits_two_without_writing() {
     );
 }
 
-
 #[test]
 fn graph_emits_dot_and_json() {
     let root = fixture_str("lab-broken");
@@ -528,7 +521,6 @@ fn graph_emits_dot_and_json() {
     let payload: serde_json::Value = serde_json::from_str(&stdout(&json)).expect("graph JSON");
     assert!(payload["nodes"].as_array().is_some_and(|n| !n.is_empty()));
 }
-
 
 #[test]
 fn lang_es_translates_diagnostics_and_summary() {
@@ -560,7 +552,6 @@ fn lang_es_translates_diagnostics_and_summary() {
     );
     assert!(stdout(&text).contains("ficheros comprobados"));
 }
-
 
 #[test]
 fn check_verify_reports_tools_and_keeps_exit_code() {

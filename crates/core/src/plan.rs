@@ -15,7 +15,6 @@ use crate::ir::{
 use crate::snapshot::Snapshot;
 use crate::{analyze, patch};
 
-
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case", tag = "type")]
 pub enum ChangeOp {
@@ -37,7 +36,10 @@ pub enum ChangeOp {
         target: String,
         tls_cert: Option<String>,
     },
-    RemoveProxyRoute { server_name: String, path: String },
+    RemoveProxyRoute {
+        server_name: String,
+        path: String,
+    },
     SetServiceImageTag {
         compose_file: PathBuf,
         service: String,
@@ -276,7 +278,6 @@ fn validate_location_path(value: &str) -> Result<(), OpValidationError> {
     Ok(())
 }
 
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum PlanStatus {
@@ -342,7 +343,6 @@ impl Plan {
         self.status == PlanStatus::Applicable
     }
 }
-
 
 #[derive(Debug, Clone, PartialEq, thiserror::Error)]
 pub enum PlanError {
@@ -705,7 +705,6 @@ mod tests {
         }
     }
 
-
     #[test]
     fn validation_rejects_line_breaks() {
         let error = op_dns("api\nINJECTED").validate().unwrap_err();
@@ -842,7 +841,6 @@ mod tests {
         .validate()
         .unwrap();
     }
-
 
     fn mini_tree() -> (Snapshot, SourceRegistry, Vec<(FileId, FileId)>) {
         let files: &[(&str, &str)] = &[

@@ -153,7 +153,6 @@ pub fn load_root(root: &Path) -> OpsResult<LoadedTree> {
     })
 }
 
-
 fn scan_dir(abs_root: &Path, dir: &Path, snapshot: &mut Snapshot) -> OpsResult<()> {
     let entries = fs::read_dir(dir).map_err(|error| OpsError::io(dir, error))?;
     for entry in entries {
@@ -218,7 +217,6 @@ pub(crate) fn to_hex(bytes: &[u8]) -> String {
     }
     out
 }
-
 
 #[derive(Debug, Clone)]
 struct RawRef {
@@ -401,7 +399,6 @@ fn unquote(value: &str) -> String {
     trimmed.to_owned()
 }
 
-
 #[allow(clippy::too_many_arguments)]
 fn resolve_reference(
     abs_root: &Path,
@@ -444,14 +441,10 @@ fn resolve_reference(
         SourceRegistry::re_root(&raw.pattern)
     } else {
         match raw.kind {
-            RefKind::NginxInclude => {
-                Some(join_clean(PathBuf::from("nginx"), &raw.pattern))
-            }
-            RefKind::BindInclude | RefKind::BindZoneFile | RefKind::ComposeEnvFile => {
-                from_rel
-                    .parent()
-                    .map(|parent| join_clean(parent.to_path_buf(), &raw.pattern))
-            }
+            RefKind::NginxInclude => Some(join_clean(PathBuf::from("nginx"), &raw.pattern)),
+            RefKind::BindInclude | RefKind::BindZoneFile | RefKind::ComposeEnvFile => from_rel
+                .parent()
+                .map(|parent| join_clean(parent.to_path_buf(), &raw.pattern)),
         }
     };
     let Some(candidate) = base else {
@@ -601,7 +594,6 @@ fn promote_and_link(
         });
     }
 }
-
 
 fn detect_cycles(
     include_details: &[IncludeEdge],

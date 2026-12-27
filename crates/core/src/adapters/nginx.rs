@@ -201,7 +201,6 @@ fn handle_upstream(upstream: &Directive, file_id: FileId, out: &mut AdapterOutpu
     });
 }
 
-
 fn normalize_server_name(raw: &str) -> Option<String> {
     let lower = raw.trim().to_ascii_lowercase();
     if lower.is_empty() || lower == "_" {

@@ -5,10 +5,7 @@ use std::path::PathBuf;
 #[derive(Debug, thiserror::Error)]
 pub enum OpsError {
     #[error("invalid --root `{path}`: {reason}")]
-    InvalidRoot {
-        path: PathBuf,
-        reason: String,
-    },
+    InvalidRoot { path: PathBuf, reason: String },
 
     #[error("I/O error on `{path}`: {source}")]
     Io {

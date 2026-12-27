@@ -51,7 +51,6 @@ pub enum PatchError {
     ImpreciseSpan,
 }
 
-
 pub fn set_service_image_tag(
     content: &str,
     service: &str,
@@ -106,7 +105,6 @@ pub fn set_service_image_tag(
         after,
     })
 }
-
 
 pub fn upsert_dns_record(
     content: &str,
@@ -250,7 +248,6 @@ fn soa_serial_edit(
     }
     None
 }
-
 
 struct NginxTarget {
     span: Span,
@@ -520,7 +517,6 @@ fn trailing_newline_end(content: &str, offset: usize) -> usize {
     end
 }
 
-
 fn apply_edits(content: &str, mut edits: Vec<(Range<usize>, String)>) -> String {
     edits.sort_by_key(|(range, _)| std::cmp::Reverse(range.start));
     let mut out = content.to_owned();
@@ -541,7 +537,6 @@ mod tests {
     const ZONE: &str = "; zone header\n$ORIGIN lab.local.\n$TTL 300\n@ IN SOA ns1.lab.local. hostmaster.lab.local. 2026010102 3600 1800 604800 300\n@ IN NS ns1.lab.local.\n; the good record\napi IN A 10.10.0.10\n";
 
     const NGINX: &str = "# site header\nserver {\n    listen 443 ssl;\n    server_name api.lab.local;\n\n    location /api {\n        # proxy note\n        proxy_pass http://backend:3000;\n    }\n\n    location / {\n        proxy_pass http://127.0.0.1:3000;\n        # keep me\n    }\n}\n";
-
 
     #[test]
     fn compose_retag_preserves_comments_and_format() {
@@ -583,7 +578,6 @@ mod tests {
                 .contains("image: registry.internal:5000/web:2.0")
         );
     }
-
 
     #[test]
     fn dns_upsert_update_replaces_only_the_record_line() {
@@ -661,7 +655,6 @@ mod tests {
             remove_dns_record(ZONE, "lab.local.", "ghost", DnsRecordType::A, 20261227).unwrap_err();
         assert!(matches!(error, PatchError::ZoneRecordNotFound { .. }));
     }
-
 
     #[test]
     fn nginx_upsert_existing_route_replaces_only_the_target() {

@@ -22,7 +22,6 @@ pub fn evaluate(ir: &Ir, snapshot: &Snapshot) -> Vec<Diagnostic> {
     out
 }
 
-
 fn dns_001(ir: &Ir, out: &mut Vec<Diagnostic>) {
     let records: Vec<&crate::ir::DnsRecord> = ir
         .graph
@@ -74,7 +73,6 @@ fn dns_001(ir: &Ir, out: &mut Vec<Diagnostic>) {
         }
     }
 }
-
 
 fn net_001(ir: &Ir, out: &mut Vec<Diagnostic>) {
     let upstreams: HashSet<String> = ir
@@ -211,7 +209,6 @@ fn binding_compatible(binding: Option<&str>, loopback_target: bool) -> bool {
     }
 }
 
-
 fn net_002(ir: &Ir, out: &mut Vec<Diagnostic>) {
     for index in ir.graph.node_indices() {
         let IrNode::PublishedPort(port) = &ir.graph[index] else {
@@ -235,7 +232,6 @@ fn net_002(ir: &Ir, out: &mut Vec<Diagnostic>) {
     }
 }
 
-
 fn tls_001(ir: &Ir, snapshot: &Snapshot, out: &mut Vec<Diagnostic>) {
     for index in ir.graph.node_indices() {
         let IrNode::TlsCertPath { path, kind, span } = &ir.graph[index] else {
@@ -255,7 +251,6 @@ fn tls_001(ir: &Ir, snapshot: &Snapshot, out: &mut Vec<Diagnostic>) {
         }
     }
 }
-
 
 fn env_001(ir: &Ir, out: &mut Vec<Diagnostic>) {
     let defined: HashSet<String> = ir
@@ -392,7 +387,6 @@ mod tests {
         snapshot
     }
 
-
     #[test]
     fn dns_001_resolved_by_a_record_is_silent() {
         let ir = ir(vec![
@@ -456,7 +450,6 @@ mod tests {
         let out = evaluate(&ir, &Snapshot::default());
         assert!(out.is_empty());
     }
-
 
     #[test]
     fn net_001_existing_upstream_is_silent() {
@@ -533,7 +526,6 @@ mod tests {
         assert!(evaluate(&ir, &Snapshot::default()).is_empty());
     }
 
-
     #[test]
     fn net_002_all_interfaces_warns_but_80_443_exempt() {
         let ir = ir(vec![
@@ -547,7 +539,6 @@ mod tests {
         assert_eq!(out[0].code.as_str(), "NET-002");
         assert_eq!(out[0].severity, Severity::Warning);
     }
-
 
     #[test]
     fn tls_001_missing_asset_is_error() {
@@ -572,7 +563,6 @@ mod tests {
         let snapshot = snapshot_with(&["nginx/certs/present.crt"]);
         assert!(evaluate(&ir, &snapshot).is_empty());
     }
-
 
     #[test]
     fn env_001_undefined_without_default_warns() {

@@ -12,7 +12,9 @@ use serde::{Deserialize, Serialize};
 pub enum FileKind {
     NginxConfig,
     BindConfig,
-    BindZone { origin: String },
+    BindZone {
+        origin: String,
+    },
     ComposeYaml,
     DotEnv,
     TlsAsset,

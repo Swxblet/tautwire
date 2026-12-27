@@ -64,7 +64,6 @@ pub fn parse_compose(file_id: FileId, rel_path: &Path, content: &str) -> Adapter
         for (raw_entry, span) in &service.environment {
             handle_environment_entry(&mut out, &service.name, rel_path, raw_entry, *span);
         }
-
     }
     out
 }
@@ -118,7 +117,6 @@ fn handle_environment_entry(
     }
 }
 
-
 #[derive(Deserialize)]
 struct StrictCompose {
     #[serde(default)]
@@ -137,7 +135,6 @@ struct StrictService {
     #[serde(default)]
     environment: Vec<Spanned<String>>,
 }
-
 
 #[derive(Deserialize)]
 struct TolerantCompose {
@@ -181,7 +178,6 @@ enum EnvSpec {
     List(Vec<String>),
     Map(BTreeMap<String, String>),
 }
-
 
 struct ComposeExtract {
     services: Vec<ServiceExtract>,
@@ -326,7 +322,6 @@ fn spanned_span<T>(file_id: FileId, content: &str, spanned: &Spanned<T>) -> Span
         .with_col(column)
 }
 
-
 struct InterpRef {
     name: String,
     has_default: bool,
@@ -455,7 +450,6 @@ fn is_env_key_byte(b: u8) -> bool {
     b.is_ascii_alphanumeric() || b == b'_'
 }
 
-
 struct PortParts {
     host_ip: Option<String>,
     host_port: u16,
@@ -510,7 +504,6 @@ fn parse_published_port(raw: &str) -> Option<PortParts> {
         _ => None,
     }
 }
-
 
 fn parse_error(file_id: FileId, content: &str, error: &serde_saphyr::Error) -> Diagnostic {
     let span = match error.location() {

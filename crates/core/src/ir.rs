@@ -10,7 +10,6 @@ use serde::{Deserialize, Serialize};
 
 use crate::error::{CoreError, CoreResult};
 
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub struct FileId(pub usize);
 
@@ -184,7 +183,6 @@ pub enum NetworkScope {
     DockerNetwork(String),
 }
 
-
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum DnsRecordType {
     A,
@@ -279,7 +277,6 @@ impl fmt::Display for TlsPathKind {
     }
 }
 
-
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct DnsRecord {
     pub zone_origin: String,
@@ -361,7 +358,10 @@ pub enum IrNode {
         span: Span,
     },
     PublishedPort(PublishedPort),
-    DockerNetwork { name: String, span: Span },
+    DockerNetwork {
+        name: String,
+        span: Span,
+    },
     EnvVar(EnvVar),
     EnvReference(EnvReference),
 }
@@ -396,7 +396,6 @@ impl fmt::Display for IrEdge {
         f.write_str(name)
     }
 }
-
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
